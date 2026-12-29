@@ -5,9 +5,61 @@ service collects quality, cost and incident data from three feeds, builds a repo
 together, raises up to five change proposals with the feed rows that justify each one, and tracks each
 change until it is done, deferred or overdue. Every report version is kept in a log.
 
-PRD: [PRD-CH59-OPERATE-EVALUATE-OPTIMIZE](../../PRDs/PRD-CH59-OPERATE-EVALUATE-OPTIMIZE.md)
-
 All data is synthetic and operational: no customer data.
+
+## Architecture and flow diagrams
+
+Components ([full diagram](docs/architecture.md)):
+
+```mermaid
+flowchart LR
+    API["app/main.py FastAPI"] --> Agent["app/agent.py OpsAssistant"]
+    MCP["app/mcp_server.py FastMCP"] --> Agent
+    Agent --> Model["app/llm.py model"]
+    Agent --> Tools["app/tools.py feeds, report, changes"]
+    Tools --> Store["app/store.py"]
+```
+
+Request flow for one monthly cycle ([full diagram](docs/request-flow.md)):
+
+```mermaid
+sequenceDiagram
+    participant Owner
+    participant API
+    participant Agent
+    participant Tools
+    Owner->>API: POST /v1/cycles/month
+    API->>Agent: run
+    Agent->>Tools: collect_month, build_report, propose_changes
+    Agent-->>API: report version and changes
+    API-->>Owner: 200
+```
+
+Assistant loop states ([full diagram](docs/agentic-flow.md)):
+
+```mermaid
+stateDiagram-v2
+    [*] --> Choose
+    Choose --> RunTool : allow-listed step
+    Choose --> Refuse : name not in allow-list
+    Refuse --> Choose
+    RunTool --> Choose : success
+    RunTool --> ToolError : ToolError
+    Choose --> Final : final message
+    Choose --> StepLimit : max_agent_steps
+```
+
+MCP tool invocations and role checks ([full diagram](docs/mcp-agent-invocations.md)):
+
+```mermaid
+sequenceDiagram
+    participant Client as "MCP client"
+    participant MCP as "app/mcp_server.py"
+    participant Tools as "app/tools.py"
+    Client->>MCP: change.status principal_id change_id status
+    MCP->>Tools: set_change_status
+    Tools->>Tools: require_role owner or engineer, then status limits
+```
 
 ## Architecture
 
@@ -88,7 +140,7 @@ pytest -q tests/unit --cov=app --cov-report=term
 Measured: **36 tests passed**, total line coverage **94%** of `app/`. The PostgresStore class and the
 Bedrock adapter are excluded with `# pragma: no cover`.
 
-PRD criteria as tests: `test_monthly_report_is_built_from_feeds_without_manual_entry` (feeds unchanged after
+Acceptance criteria as tests: `test_monthly_report_is_built_from_feeds_without_manual_entry` (feeds unchanged after
 a run), `test_report_shows_quality_cost_and_incidents_together`, `test_every_proposal_cites_its_evidence`,
 `test_open_change_reaches_a_status_within_one_review_cycle`. Safety rules: finance cannot propose changes,
 engineers cannot defer, a done change cannot change again, duplicate proposals are not created, at most five

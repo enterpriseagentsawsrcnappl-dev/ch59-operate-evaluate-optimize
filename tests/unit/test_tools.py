@@ -10,7 +10,7 @@ def _feed_counts(store):
 
 
 def test_monthly_report_is_built_from_feeds_without_manual_entry(store, settings):
-    # PRD acceptance: the monthly report is produced without manual data entry.
+    # Acceptance: the monthly report is produced without manual data entry.
     before = _feed_counts(store)
     tools.build_report(store, OWNER, "2026-02")
     tools.propose_changes(store, OWNER, "2026-02", settings)
@@ -19,7 +19,7 @@ def test_monthly_report_is_built_from_feeds_without_manual_entry(store, settings
 
 
 def test_report_shows_quality_cost_and_incidents_together(store):
-    # PRD acceptance: the report shows quality, cost and incidents together.
+    # Acceptance: the report shows quality, cost and incidents together.
     report = tools.build_report(store, OWNER, "2026-02")
     assert report["quality_pass_rate"] == 84.5
     assert report["cost_usd"] == 1500.0
@@ -38,7 +38,7 @@ def test_trend_lists_every_collected_month(store):
 
 
 def test_every_proposal_cites_its_evidence(store, settings):
-    # PRD acceptance: every proposal cites its evidence.
+    # Acceptance: every proposal cites its evidence.
     changes = tools.propose_changes(store, OWNER, "2026-02", settings)
     assert changes
     for change in changes:
@@ -102,7 +102,7 @@ def test_done_change_cannot_change_status_again(store, settings):
 
 
 def test_open_change_reaches_a_status_within_one_review_cycle(store, settings):
-    # PRD acceptance: tracked changes reach a status within one review cycle.
+    # Acceptance: tracked changes reach a status within one review cycle.
     tools.propose_changes(store, OWNER, "2026-02", settings)
     moved = tools.review_cycle(store, OWNER, "2026-02")
     assert moved and all(c["status"] == "overdue" for c in moved)

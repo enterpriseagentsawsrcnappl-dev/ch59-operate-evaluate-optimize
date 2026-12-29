@@ -27,8 +27,7 @@ app = FastAPI(
     title="Operate, Evaluate and Optimise the Agent Service (ch59)",
     version="0.1.0",
     description="Monthly quality, cost and incident report built from feeds, up to five evidence-backed change "
-                "proposals, change tracking through one review cycle, and a log of reports. Synthetic data only. "
-                "PRD: PRD-CH59-OPERATE-EVALUATE-OPTIMIZE.",
+                "proposals, change tracking through one review cycle, and a log of reports. Synthetic data only.",
 )
 
 STATUS_FOR_CODE = {"unauthenticated": 401, "forbidden": 403, "not_found": 404, "conflict": 409, "invalid": 422}
